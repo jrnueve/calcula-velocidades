@@ -20,7 +20,7 @@ RUN pip install -r requirements.txt
 # Etapa 2: runtime
 # Solo Python, el virtualenv y el código.
 # =========================================================
-FROM python:3.7-slim-buster AS runtime
+FROM python:3.14-slim AS runtime
 
 ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
