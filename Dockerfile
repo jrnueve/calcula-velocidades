@@ -20,7 +20,7 @@ RUN pip install -r requirements.txt
 # Etapa 2: runtime
 # Solo Python, el virtualenv y el código.
 # =========================================================
-FROM python:3.7-slim-buster AS runtime
+FROM python:3.7.0-alpine3.8 AS runtime
 
 ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
@@ -32,8 +32,7 @@ COPY app.py velocidades.py ./
 COPY templates ./templates
 
 # No correr como root.
-RUN useradd --create-home --uid 10001 appuser
-USER appuser
+USER 10001:10001
 
 EXPOSE 8000
 
