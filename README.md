@@ -91,4 +91,4 @@ calcula-velocidades/
 
 Después, el job `despliegue-simulado` espera aprobación manual en el environment `produccion`.
 
-Para la demostración del bloqueo, cambiá solo la etapa final del `Dockerfile` por una base vieja, por ejemplo `FROM python:3.7-slim-buster AS runtime`. Trivy encuentra CVEs críticos en sus paquetes de sistema y la imagen no se publica.
+Para la demostración del bloqueo se cambió la etapa final del `Dockerfile` por `FROM python:3.7.0-alpine3.8 AS runtime` (y `USER 10001:10001`, porque Alpine no trae `useradd`). Trivy encuentra 4 CVEs `CRITICAL` con parche disponible y la imagen no se publica. Ver [ENTREGA.md](ENTREGA.md).
