@@ -31,6 +31,12 @@ La guía del curso usa Node.js. El TP admite Node o Python; esta solución usa P
 - En Actions el job aparece como **CI central / Test, build, scan y publish**.
 - Ejecución inicial completa: https://github.com/jrnueve/calcula-velocidades/actions/runs/50826633246
 
+![Job CI central llamado desde ci-central](docs/evidencias/3.5%20Arquitectura%20DRY.png)
+
+Historial de ejecuciones (verdes, canceladas y la fallida en Trivy):
+
+![Lista de ejecuciones en Actions](docs/evidencias/3.1%20Lista%20de%20ejecuciones.png)
+
 ### 2. Optimización
 
 **Caché con `actions/cache` dentro de la Composite Action** (segunda ejecución, sin cambios de dependencias):
@@ -42,8 +48,16 @@ Cache hit exacto: true
 #11 CACHED ... #18 CACHED      <- capas de Docker desde la caché type=gha
 ```
 
+![Caché restaurada en la Composite Action](docs/evidencias/3.2%20Cache_1.png)
+
+![Cache hit exacto](docs/evidencias/3.2%20Cache_2.png)
+
+![Capas CACHED en el build](docs/evidencias/3.2%20Cache_3.png)
+
 **Concurrencia con `cancel-in-progress: true`** (dos pushes seguidos; el primero se cancela a los 6 s):
 https://github.com/jrnueve/calcula-velocidades/actions/runs/50831038678
+
+![Ejecución cancelada por concurrencia](docs/evidencias/3.3%20Concurrencia.png)
 
 ### 3. Seguridad inmutable
 
@@ -61,6 +75,8 @@ https://github.com/jrnueve/calcula-velocidades/actions/runs/50843413572
 
 - **Login en GHCR** y **Publicar la imagen**: omitidos. El tag `sha-ea68cd1` no existe en el registro.
 - `despliegue-simulado`: omitido.
+
+![Trivy bloquea la imagen y la publicación se omite](docs/evidencias/3.4%20Bloqueo%20de%20Trivy.png)
 
 Restauración con `git revert` (sin reescribir la historia), de nuevo en verde:
 https://github.com/jrnueve/calcula-velocidades/actions/runs/50844750806
@@ -89,8 +105,20 @@ docker pull ghcr.io/jrnueve/calcula-velocidades:sha-fffd784
 ### 5. Bonus: GitHub Environments y aprobación manual
 
 - Environment `produccion` con **Required reviewers**: `jrnueve`.
+
+![Environment produccion con revisor obligatorio](docs/evidencias/4.5%20Enviroment.png)
+
 - Job `despliegue-simulado` con `needs: ci` y `environment: produccion`: queda en *Waiting* hasta la aprobación.
+
+![despliegue-simulado esperando aprobación](docs/evidencias/4.2%20Waiting_1.png)
+
 - Historial de despliegues aprobados: https://github.com/jrnueve/calcula-velocidades/deployments/activity_log?environments_filter=produccion
+
+![Historial de despliegues a produccion](docs/evidencias/4.5%20Deployments.png)
+
+- Despliegue aprobado:
+
+![Log del despliegue aprobado](docs/evidencias/4.4%20Aprobado.png)
 - Log después de aprobar (ejecución https://github.com/jrnueve/calcula-velocidades/actions/runs/50826633246):
 
 ```
