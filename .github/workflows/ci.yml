@@ -1,0 +1,39 @@
+name: CI calcula-velocidades
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: CI central
+    uses: jrnueve/ci-central/.github/workflows/ci-docker.yml@main
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image-name: calcula-velocidades
+      python-version: "3.14"
+      publish: ${{ github.event_name != 'pull_request' }}
+
+  despliegue-simulado:
+    name: despliegue-simulado
+    needs: ci
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: produccion
+    steps:
+      - name: Despliegue simulado
+        env:
+          IMAGE: ${{ needs.ci.outputs.image }}
+        run: |
+          echo "Iniciando despliegue hacia Producción"
+          echo "Imagen aprobada para desplegar: $IMAGE"

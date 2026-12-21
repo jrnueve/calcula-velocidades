@@ -1,0 +1,13 @@
+.git
+.github
+.gitignore
+.pytest_cache/
+__pycache__/
+*.pyc
+.venv/
+venv/
+tests/
+requirements-dev.txt
+*.csv
+*.json
+README.md
